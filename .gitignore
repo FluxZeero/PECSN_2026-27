@@ -1,0 +1,10 @@
+/out/
+/simulations/results/
+*.sca
+*.vec
+*.vci
+*.o
+*.d
+*.dll
+*.exe
+

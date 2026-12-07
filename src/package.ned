@@ -1,0 +1,3 @@
+package railwayjunction;
+
+@license(LGPL);
