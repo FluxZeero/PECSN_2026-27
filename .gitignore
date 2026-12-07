@@ -1,0 +1,17 @@
+# OS & WSL metadata
+.DS_Store
+*:Zone.Identifier
+
+# OMNeT++ IDE metadata, build outputs & executable
+.metadata/
+.settings/
+out/
+*.o
+*.d
+railway_junction/src/railway_junction
+
+# OMNeT++ simulation results
+simulations/results/
+*.sca
+*.vec
+*.vci
