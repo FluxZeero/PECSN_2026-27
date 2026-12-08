@@ -3,12 +3,12 @@ package railway_junction;
 simple TrainGenerator
 {
     parameters:
-        int lineId;   // Line identifier (0 = Line A, 1 = Line B)
-        bool enabled = default(true);  // Enable/disable train generation (useful for single-line tests)
+        int lineId;   					// Line identifier (0 = Line A, 1 = Line B)
+        bool enabled = default(true);   // Enable/disable train generation (useful for single-line tests)
         string interArrivalDist @enum("exponential","lognormal", "deterministic") = default("exponential");  // Inter-arrival distribution
         double meanInterArrival @unit(s) = default(25s);  // Mean time between consecutive arrivals (1/lambda)
-        double cov = default(1.0);	 // Coefficient of variation (used only for lognormal)
-        @display("i=block/source");  // Icon in GUI
+        double cov = default(1.0);	   	// Coefficient of variation (used only for lognormal)
+        @display("i=block/source");    	// Icon in GUI
 
     gates:
         output out;  // Output gate sending TrainMsg to the junction
