@@ -17,7 +17,7 @@ class Sink : public cSimpleModule
         simsignal_t waitingTimeBSignal_;
         simsignal_t commutationTimeSignal_;
 
-        // Post-warmup counters for manual throughput scalars in finish()
+        // Counters for throughput scalars in finish()
         long servedTotal_;
         long servedA_;
         long servedB_;
