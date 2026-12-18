@@ -20,9 +20,17 @@ void TrainGenerator::initialize()
     simtime_t startOffset = par("startOffset");
     nextTrainId_ = 1;
 
+    if (lineId_ != 0 && lineId_ != 1)
+    {
+        throw cRuntimeError("lineId must be 0 (Line A) or 1 (Line B) (got %d)", lineId_);
+    }
     if (meanInterArrival_ <= 0.0)
     {
         throw cRuntimeError("meanInterArrival must be positive (got %g)", meanInterArrival_);
+    }
+    if (startOffset < SIMTIME_ZERO)
+    {
+        throw cRuntimeError("startOffset must be >= 0 (got %s)", startOffset.str().c_str());
     }
 
     if (interArrivalDist_ == "lognormal")

@@ -8,6 +8,7 @@ simple TrainGenerator
         string interArrivalDist @enum("exponential","lognormal", "deterministic") = default("exponential");  // Inter-arrival distribution
         double meanInterArrival @unit(s) = default(25s);  // Mean time between consecutive arrivals (1/lambda)
         double cov = default(1.0);	   	// Coefficient of variation (used only for lognormal)
+        double startOffset @unit(s) = default(0s);        // Optional delay for the first arrival (0s = sample from distribution)
         @display("i=block/source");    	// Icon in GUI
 
     gates:

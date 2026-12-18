@@ -62,6 +62,12 @@ void RailwayJunction::initialize()
     switchStartTime_ = SIMTIME_ZERO;
     switchCount_ = 0;
 
+    queueA_.setName("queueA");
+    queueB_.setName("queueB");
+
+    WATCH(batchCounter_);
+    WATCH(switchCount_);
+
     endTraversalTimer_ = new cMessage("endTraversalTimer");
     endSwitchTimer_ = new cMessage("endSwitchTimer");
 
@@ -174,6 +180,7 @@ void RailwayJunction::handleSwitchEnd()
     }
 
     cumSwitchTime_ += (simTime() - switchStartTime_);
+    switchStartTime_ = simTime();
     configuredLine_ = (configuredLine_ == LINE_A) ? LINE_B : LINE_A;
     batchCounter_ = 0; // Reset ONLY on switch completion
 
