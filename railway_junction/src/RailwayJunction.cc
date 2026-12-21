@@ -53,6 +53,7 @@ void RailwayJunction::initialize()
     junctionBusySignal_ = registerSignal("junctionBusySignal");
     junctionSwitchingSignal_ = registerSignal("junctionSwitchingSignal");
     junctionIdleSignal_ = registerSignal("junctionIdleSignal");
+    serviceTimeSignal_ = registerSignal("serviceTimeSignal");
 
     configuredLine_ = LINE_A;
     state_ = IDLE;
@@ -61,6 +62,8 @@ void RailwayJunction::initialize()
     cumSwitchTime_ = SIMTIME_ZERO;
     switchStartTime_ = SIMTIME_ZERO;
     switchCount_ = 0;
+    arrivedTotal_ = 0;
+    departedTotal_ = 0;
 
     queueA_.setName("queueA");
     queueB_.setName("queueB");
@@ -152,6 +155,8 @@ void RailwayJunction::handleTrainArrival(TrainMsg *train, cGate *arrivalGate)
         throw cRuntimeError("RailwayJunction received message on unexpected gate: %s", arrivalGate->getName());
     }
 
+    arrivedTotal_++;
+
     // Trigger decision only if junction is currently IDLE (non-preemptive)
     if (state_ == IDLE)
     {
@@ -168,6 +173,7 @@ void RailwayJunction::handleTraversalEnd()
 
     send(currentTrain_, "out");
     currentTrain_ = nullptr;
+    departedTotal_++;
 
     decideNextAction();
 }
@@ -246,6 +252,7 @@ void RailwayJunction::startService()
     setState(BUSY);
 
     simtime_t serviceDuration = sampleServiceTime();
+    emit(serviceTimeSignal_, serviceDuration);
     scheduleAt(simTime() + serviceDuration, endTraversalTimer_);
 
     EV_INFO << "Junction serving train #" << train->getTrainId()
@@ -275,6 +282,14 @@ void RailwayJunction::startSwitch()
 
 void RailwayJunction::finish()
 {
+    long inJunction = static_cast<long>(queueA_.getLength() + queueB_.getLength())
+                      + (currentTrain_ != nullptr ? 1L : 0L);
+    if (arrivedTotal_ != departedTotal_ + inJunction)
+    {
+        throw cRuntimeError("Train conservation invariant violated: arrived=%ld, departed=%ld, inJunction=%ld",
+                            arrivedTotal_, departedTotal_, inJunction);
+    }
+
     double activeTime = (simTime() - getSimulation()->getWarmupPeriod()).dbl();
     if (activeTime > 0.0)
     {

@@ -25,6 +25,9 @@ simple RailwayJunction
         @signal[junctionIdleSignal](type=long);
         @statistic[junctionIdle](title="Junction idle state"; source="junctionIdleSignal"; record=timeavg,vector; interpolationmode=sample-hold);
 
+        @signal[serviceTimeSignal](type=simtime_t);
+        @statistic[serviceTime](title="Junction traversal service time"; source="serviceTimeSignal"; unit=s; record=mean,stats,vector);
+
         @display("i=block/routing");  // Icon in GUI
 
     gates:

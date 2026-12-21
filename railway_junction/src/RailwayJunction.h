@@ -36,6 +36,7 @@ class RailwayJunction : public cSimpleModule
         simsignal_t junctionBusySignal_;
         simsignal_t junctionSwitchingSignal_;
         simsignal_t junctionIdleSignal_;
+        simsignal_t serviceTimeSignal_;
 
         // RTC state and queues
         cQueue queueA_;                        // FIFO queue for Line A
@@ -53,6 +54,8 @@ class RailwayJunction : public cSimpleModule
         simtime_t cumSwitchTime_;              // Total time spent in completed switches
         simtime_t switchStartTime_;            // Start time of the current switch
         long switchCount_;                     // Number of switches (for switchRate in finish())
+        long arrivedTotal_;                    // Total trains arrived (for conservation invariant check)
+        long departedTotal_;                   // Total trains departed (for conservation invariant check)
 
         simtime_t sampleServiceTime();
         simtime_t getTotalSwitchTime() const;
