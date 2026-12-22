@@ -2,16 +2,24 @@
 .DS_Store
 *:Zone.Identifier
 
-# OMNeT++ IDE metadata, build outputs & executable
+# OMNeT++ IDE metadata, generated sources/Makefiles, build outputs & executables
 .metadata/
 .settings/
 out/
 *.o
 *.d
+*_m.cc
+*_m.h
+railway_junction/src/Makefile
 railway_junction/src/railway_junction
+railway_junction/src/railway_junction.exe
+railway_junction/src/railway_junction_dbg
+railway_junction/src/railway_junction_dbg.exe
+.cmdenv-log
+.qtenvrc
 
 # OMNeT++ simulation results
-simulations/results/
+**/simulations/results/
 *.sca
 *.vec
 *.vci

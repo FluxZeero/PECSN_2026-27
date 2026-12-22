@@ -31,6 +31,17 @@ void Sink::handleMessage(cMessage *msg)
     simtime_t waitingTime = train->getServiceStartTime() - train->getArrivalTime();
     simtime_t commutationTime = train->getCommutationTime();
 
+    if (waitingTime < SIMTIME_ZERO || commutationTime < SIMTIME_ZERO ||
+        commutationTime > waitingTime || responseTime < waitingTime)
+    {
+        int badLine = train->getLineId();
+        long badId = train->getTrainId();
+        delete train;
+        throw cRuntimeError("Timing invariant violated for train #%ld (line %d): R=%s, W=%s, C=%s",
+                            badId, badLine, responseTime.str().c_str(),
+                            waitingTime.str().c_str(), commutationTime.str().c_str());
+    }
+
     emit(responseTimeSignal_, responseTime);
     emit(waitingTimeSignal_, waitingTime);
     emit(commutationTimeSignal_, commutationTime);

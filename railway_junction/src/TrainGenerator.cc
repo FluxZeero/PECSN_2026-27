@@ -18,11 +18,23 @@ void TrainGenerator::initialize()
     meanInterArrival_ = par("meanInterArrival").doubleValue();
     cov_ = par("cov").doubleValue();
     simtime_t startOffset = par("startOffset");
+    std::string arrivalTimesStr = par("arrivalTimes").stdstringValue();
     nextTrainId_ = 1;
+    explicitArrivals_.clear();
+    explicitIdx_ = 0;
+    interArrivalTimeSignal_ = registerSignal("interArrivalTimeSignal");
 
+    if (lineId_ != 0 && lineId_ != 1)
+    {
+        throw cRuntimeError("lineId must be 0 (Line A) or 1 (Line B) (got %d)", lineId_);
+    }
     if (meanInterArrival_ <= 0.0)
     {
         throw cRuntimeError("meanInterArrival must be positive (got %g)", meanInterArrival_);
+    }
+    if (startOffset < SIMTIME_ZERO)
+    {
+        throw cRuntimeError("startOffset must be >= 0 (got %s)", startOffset.str().c_str());
     }
 
     if (interArrivalDist_ == "lognormal")
@@ -46,6 +58,29 @@ void TrainGenerator::initialize()
         return;
     }
 
+    if (!arrivalTimesStr.empty())
+    {
+        std::vector<double> rawTimes = cStringTokenizer(arrivalTimesStr.c_str(), " ,;").asDoubleVector();
+        simtime_t prev = SIMTIME_ZERO;
+        for (size_t i = 0; i < rawTimes.size(); ++i)
+        {
+            simtime_t t = SimTime(rawTimes[i]);
+            if (t < SIMTIME_ZERO || (i > 0 && t < prev))
+            {
+                throw cRuntimeError("arrivalTimes must be non-negative and non-decreasing (got %g)", rawTimes[i]);
+            }
+            explicitArrivals_.push_back(t);
+            prev = t;
+        }
+        if (explicitArrivals_.empty())
+        {
+            return;
+        }
+        nextTrainTimer_ = new cMessage("nextTrainTimer");
+        scheduleAt(explicitArrivals_[explicitIdx_++], nextTrainTimer_);
+        return;
+    }
+
     nextTrainTimer_ = new cMessage("nextTrainTimer");
     simtime_t firstArrival = (startOffset > SIMTIME_ZERO)
         ? simTime() + startOffset
@@ -55,20 +90,26 @@ void TrainGenerator::initialize()
 
 simtime_t TrainGenerator::sampleInterArrival()
 {
+    simtime_t dt;
     if (interArrivalDist_ == "exponential")
     {
-        return SimTime(exponential(meanInterArrival_, 0));
+        dt = SimTime(exponential(meanInterArrival_, 0));
     }
     else if (interArrivalDist_ == "lognormal")
     {
-        return SimTime(lognormal(lognormM_, lognormW_, 0));
+        dt = SimTime(lognormal(lognormM_, lognormW_, 0));
     }
     else if (interArrivalDist_ == "deterministic")
     {
-        return SimTime(meanInterArrival_);
+        dt = SimTime(meanInterArrival_);
+    }
+    else
+    {
+        throw cRuntimeError("Unsupported interArrivalDist: %s", interArrivalDist_.c_str());
     }
 
-    throw cRuntimeError("Unsupported interArrivalDist: %s", interArrivalDist_.c_str());
+    emit(interArrivalTimeSignal_, dt);
+    return dt;
 }
 
 void TrainGenerator::sendTrain()
@@ -92,7 +133,17 @@ void TrainGenerator::handleMessage(cMessage *msg)
     if (msg == nextTrainTimer_)
     {
         sendTrain();
-        scheduleAt(simTime() + sampleInterArrival(), nextTrainTimer_);
+        if (!explicitArrivals_.empty())
+        {
+            if (explicitIdx_ < explicitArrivals_.size())
+            {
+                scheduleAt(explicitArrivals_[explicitIdx_++], nextTrainTimer_);
+            }
+        }
+        else
+        {
+            scheduleAt(simTime() + sampleInterArrival(), nextTrainTimer_);
+        }
     }
     else
     {
